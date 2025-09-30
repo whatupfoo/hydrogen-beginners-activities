@@ -1,24 +1,26 @@
-import { Link, useLocation, useSearchParams } from 'react-router';
-import { useEffect } from 'react';
+import { Link, useLocation, useSearchParams, useNavigation } from 'react-router';
 
 export default function ProductOptions({ options }) {
-  // pathname and search will be used to build option URLs
-  const { pathname, search } = useLocation();
-  const [searchParams, setSearchParams] = useSearchParams();
+  const navigation = useNavigation();
+  const { pathname } = useLocation();
+  const [currentSearchParams] = useSearchParams();
 
-  useEffect(() => {
-    // This effect will run whenever the search parameters change
-  }, [searchParams]);
+  // Update the in-flight request data from the 'navigation' (if available)
+  // to create an optimistic UI that selects a link before the request completes
+  const searchParams = navigation.location
+    ? new URLSearchParams(navigation.location.search)
+    : currentSearchParams;
 
   return (
     <div className="grid gap-4 mb-6">
-      {/* Each option will show a label and option value <Links> */}
       {options.map((option) => {
         if (!option.optionValues.length) {
           return null;
         }
-        // get the currently selected option value
+
+        // Get the currently selected option value
         const currentOptionVal = searchParams.get(option.name);
+
         return (
           <div
             key={option.name}
@@ -31,10 +33,13 @@ export default function ProductOptions({ options }) {
             <div className="flex flex-wrap items-baseline gap-4">
               {option.optionValues.map((value) => {
                 // Build a URLSearchParams object from the current search string
-                const linkParams = new URLSearchParams(search);
+                const linkParams = new URLSearchParams(searchParams);
                 // Set the option name and value, overwriting any existing values
-                const isSelected = currentOptionVal === value.name;
                 linkParams.set(option.name, value.name);
+
+                // Check if the current option value matches the value in the URL parameters
+                const isSelected = currentOptionVal === value.name;
+
                 return (
                   <Link
                     key={value.name}
