@@ -1,6 +1,6 @@
 import { Link, useLocation, useSearchParams, useNavigation } from 'react-router';
 
-export default function ProductOptions({ options }) {
+export default function ProductOptions({ options, selectedVariant }) {
   const navigation = useNavigation();
   const { pathname } = useLocation();
   const [currentSearchParams] = useSearchParams();
