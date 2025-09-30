@@ -15,6 +15,7 @@ import resetStyles from '~/styles/reset.css?url';
 import appStyles from '~/styles/app.css?url';
 import tailwindCss from './styles/tailwind.css?url';
 import {PageLayout} from './components/PageLayout';
+import {SUPPORTED_LOCALES} from '~/lib/i18n';
 
 /**
  * This is important to avoid re-fetching root queries on sub-navigations
@@ -71,9 +72,25 @@ export async function loader(args) {
 
   const {storefront, env} = args.context;
 
+    // Get the selected locale from the context
+    const selectedLocale = args.context.storefront.i18n;
+
+    // Validate that the requested locale is supported
+     const isSupportedLocale = SUPPORTED_LOCALES.some(
+       (locale) => 
+         locale.language === selectedLocale.language && 
+         locale.country === selectedLocale.country
+     );
+  
+    // If locale is not supported, redirect to 404
+    if (!isSupportedLocale) {
+      throw new Response('Not Found', { status: 404 });
+    }
+
   return {
     ...deferredData,
     ...criticalData,
+    selectedLocale,
     publicStoreDomain: env.PUBLIC_STORE_DOMAIN,
     shop: getShopAnalytics({
       storefront,
@@ -84,8 +101,8 @@ export async function loader(args) {
       storefrontAccessToken: env.PUBLIC_STOREFRONT_API_TOKEN,
       withPrivacyBanner: false,
       // localize the privacy banner
-      country: args.context.storefront.i18n.country,
-      language: args.context.storefront.i18n.language,
+      country: selectedLocale.country,
+      language: selectedLocale.language,
     },
   };
 }
@@ -103,6 +120,8 @@ async function loadCriticalData({context}) {
       cache: storefront.CacheLong(),
       variables: {
         headerMenuHandle: 'main-menu', // Adjust to your header menu handle
+        country: storefront.i18n.country,
+        language: storefront.i18n.language,
       },
     }),
     // Add other queries here, so that they are loaded in parallel
@@ -126,6 +145,8 @@ function loadDeferredData({context}) {
       cache: storefront.CacheLong(),
       variables: {
         footerMenuHandle: 'footer', // Adjust to your footer menu handle
+        country: storefront.i18n.country,
+        language: storefront.i18n.language,
       },
     })
     .catch((error) => {
@@ -166,7 +187,12 @@ export function Layout({children}) {
             shop={data.shop}
             consent={data.consent}
           >
-            <PageLayout {...data}>{children}</PageLayout>
+            <PageLayout
+              key={`${data.selectedLocale.language}-${data.selectedLocale.country}`}
+              {...data}
+            >
+              {children}
+            </PageLayout>
           </Analytics.Provider>
         ) : (
           children
