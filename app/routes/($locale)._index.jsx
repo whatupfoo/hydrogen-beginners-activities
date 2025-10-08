@@ -1,4 +1,5 @@
-import {useLoaderData, Link} from 'react-router';
+import {useLoaderData} from 'react-router';
+import {Link} from '~/components/Link';
 import {Image} from '@shopify/hydrogen';
 import {Suspense} from 'react';
 import {Await} from 'react-router';
@@ -56,7 +57,8 @@ return (
 }
 
 const COLLECTIONS_QUERY = `#graphql
-  query FeaturedCollections {
+  query FeaturedCollections($country: CountryCode, $language: LanguageCode) 
+  @inContext(country: $country, language: $language) {
     collections(first: 3) {
       nodes {
         id

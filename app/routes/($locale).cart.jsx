@@ -50,6 +50,10 @@ export async function action({request, context}) {
       console.log('Cart discount update result:', result);
       break;
     }
+    case CartForm.ACTIONS.BuyerIdentityUpdate:
+      result = await cart.updateBuyerIdentity(inputs.buyerIdentity);
+      break;
+    
     default:
       console.log('Unknown action - throwing error');
       throw new Error(`${action} cart action is not defined`);

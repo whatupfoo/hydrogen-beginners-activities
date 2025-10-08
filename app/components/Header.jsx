@@ -2,6 +2,7 @@ import {Suspense} from 'react';
 import {Await, NavLink, useAsyncValue} from 'react-router';
 import {useAnalytics, useOptimisticCart} from '@shopify/hydrogen';
 import {useAside} from '~/components/Aside';
+import {CountrySelector} from '~/components/CountrySelector';
 
 /**
  * @param {HeaderProps}
@@ -89,13 +90,22 @@ function HeaderCtas({isLoggedIn, cart}) {
   return (
     <nav className="header-ctas" role="navigation">
       <HeaderMenuMobileToggle />
-      <NavLink prefetch="intent" to="/account" style={activeLinkStyle}>
-        <Suspense fallback="Sign in">
-          <Await resolve={isLoggedIn} errorElement="Sign in">
-            {(isLoggedIn) => (isLoggedIn ? 'Account' : 'Sign in')}
-          </Await>
-        </Suspense>
-      </NavLink>
+      <CountrySelector />
+      <Suspense fallback="Sign in">
+        <Await resolve={isLoggedIn} errorElement="Sign in">
+          {(isLoggedIn) => 
+            isLoggedIn ? (
+              <NavLink prefetch="intent" to="/account" style={activeLinkStyle}>
+                Account
+              </NavLink>
+            ) : (
+              <NavLink prefetch="intent" to="/account/login" style={activeLinkStyle}>
+                Sign in
+              </NavLink>
+            )
+          }
+        </Await>
+      </Suspense>
       <SearchToggle />
       <CartToggle cart={cart} />
     </nav>
