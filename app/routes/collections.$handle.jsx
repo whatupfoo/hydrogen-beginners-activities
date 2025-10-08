@@ -1,6 +1,14 @@
 import {useLoaderData} from 'react-router';
 import ProductGrid from '../components/ProductGrid';
 import {getPaginationVariables} from '@shopify/hydrogen';
+import {CACHE_SHORT} from '~/lib/cache';
+
+export function headers() {
+  return {
+    'cache-control': CACHE_SHORT,
+  };
+}
+
 
 export async function loader({params, context, request}) {
     const paginationVariables = getPaginationVariables(request, {
